@@ -1,0 +1,21 @@
+android.useAndroidX=true
+android.enableJetifier=true
+
+# React Native
+newArchEnabled=false
+hermesEnabled=true
+
+# JVM
+org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8
+org.gradle.parallel=true
+org.gradle.configureondemand=true
+
+# Kotlin
+kotlin.code.style=official
+kotlin.version=1.9.0
+
+# Build
+android.buildToolsVersion=34.0.0
+android.compileSdkVersion=34
+android.minSdkVersion=21
+android.targetSdkVersion=34

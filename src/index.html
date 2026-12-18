@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAVA Performance Engine</title>
+  <link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="lava-header">
+      <h1>LAVA Performance Engine</h1>
+      <p>Optimize Minecraft Java Edition for low-end Android devices</p>
+    </header>
+    <main class="lava-main">
+      <div id="engine-panel"></div>
+      <div id="benchmark-panel"></div>
+      <div id="settings-panel"></div>
+    </main>
+  </div>
+  <script type="module">
+    import { CONFIG } from './engine/config.js';
+    import { DeviceDetector } from './engine/DeviceDetector.js';
+    import { LavaEngine } from './engine/LavaEngine.js';
+    import { EnginePanel } from './ui/EnginePanel.js';
+    import { BenchmarkPanel } from './ui/BenchmarkPanel.js';
+    import { SettingsPanel } from './ui/SettingsPanel.js';
+    import { PerformanceMonitor } from './ui/PerformanceMonitor.js';
+
+    const deviceDetector = new DeviceDetector(CONFIG);
+    const lavaEngine = new LavaEngine(CONFIG);
+    const enginePanel = new EnginePanel(document.getElementById('engine-panel'));
+    const benchmarkPanel = new BenchmarkPanel(document.getElementById('benchmark-panel'));
+    const settingsPanel = new SettingsPanel(document.getElementById('settings-panel'));
+    const performanceMonitor = new PerformanceMonitor(lavaEngine);
+
+    lavaEngine.setConfig(CONFIG);
+    lavaEngine.setEnginePanel(enginePanel);
+    lavaEngine.setBenchmarkPanel(benchmarkPanel);
+
+    async function init() {
+      await deviceDetector.initialize();
+      await lavaEngine.initialize();
+      performanceMonitor.start();
+      console.log('LAVA Performance Engine initialized');
+    }
+
+    init();
+  </script>
+</body>
+</html>

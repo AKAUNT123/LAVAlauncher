@@ -1,0 +1,79 @@
+# Gradle
+.gradle/
+build/
+android/.gradle/
+android/build/
+android/app/build/
+android/*/build/
+
+# Gradle wrapper binaries (downloaded by wrapper)
+android/gradle/wrapper/gradle-*.zip
+android/gradle/wrapper/gradle-wrapper.jar
+
+# Project archives
+lavauncher-project.tar.gz
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Android
+*.apk
+*.ap_
+*.aab
+local.properties
+*.jks
+*.keystore
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+*.log
+*.tmp
+*.temp
+__pycache__/
+*.pyc
+
+# Build outputs
+android/app/src/main/jniLibs/
+android/FCL/src/main/jniLibs/
+native-libs/
+bytehook/
+bytehook-install/
+fcl-source/
+fcl-extract/
+fcl-full/
+fcl-src/
+fcl-source.zip
+fcl.tar.gz
+fcl-main.zip
+
+# Toolchain
+toolchain/
+android-sdk/
+
+# Uploads
+uploads/
+
+# Reports
+REPORT.md
+LAVALAUNCHER_PROGRESS.md
+sdk_install.log
+sdk_install_run.log
+toolchain_download.log
+build_lavalauncher.sh
+install_sdk.sh
+toolchain_download.sh
+parse_repo.py
+tmp/

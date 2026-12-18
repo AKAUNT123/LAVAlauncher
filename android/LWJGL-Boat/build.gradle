@@ -1,0 +1,76 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+android {
+    namespace 'com.tungsten.lwjgl.boat'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 21
+        targetSdk 34
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0"
+
+    // LWJGL 3.4.1 dependencies (matching FCL 1.1.8.8)
+    def lwjglVersion = "3.4.1"
+    implementation "org.lwjgl:lwjgl:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-glfw:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-opengl:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-openal:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-freetype:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-stb:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-nanovg:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-vulkan:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-shaderc:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-spvc:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-spng:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-tinyfd:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-vma:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-lwjglx:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-sdl:${lwjglVersion}"
+
+    // Native libraries for arm64-v8a and armeabi-v7a
+    runtimeOnly "org.lwjgl:lwjgl:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-glfw:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-opengl:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-openal:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-freetype:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-stb:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-nanovg:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-vulkan:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-shaderc:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-spvc:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-spng:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-tinyfd:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-vma:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-lwjglx:${lwjglVersion}:natives-android-arm64"
+    runtimeOnly "org.lwjgl:lwjgl-sdl:${lwjglVersion}:natives-android-arm64"
+
+    runtimeOnly "org.lwjgl:lwjgl:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-glfw:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-opengl:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-openal:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-freetype:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-stb:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-nanovg:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-vulkan:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-shaderc:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-spvc:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-spng:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-tinyfd:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-vma:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-lwjglx:${lwjglVersion}:natives-android-arm32"
+    runtimeOnly "org.lwjgl:lwjgl-sdl:${lwjglVersion}:natives-android-arm32"
+}

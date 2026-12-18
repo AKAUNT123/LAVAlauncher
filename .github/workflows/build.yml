@@ -1,0 +1,456 @@
+name: Build LavaLauncher APK
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - debug
+
+env:
+  GRADLE_OPTS: "-Xmx4g -Dorg.gradle.daemon=false -Dorg.gradle.parallel=true"
+  JAVA_VERSION: "17"
+  ANDROID_ABIS: "arm64-v8a,armeabi-v7a"
+
+jobs:
+  build-native:
+    name: Build FCL Native Libraries (${{ matrix.abi }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a]
+        include:
+          - abi: arm64-v8a
+            arch: arm64
+          - abi: armeabi-v7a
+            arch: arm
+
+    steps:
+      - name: Checkout FCL repository (for native sources)
+        uses: actions/checkout@v4
+        with:
+          repository: FCL-Team/FoldCraftLauncher
+          path: fcl-source
+          submodules: recursive
+
+      - name: Checkout ByteHook (dependency for native build)
+        uses: actions/checkout@v4
+        with:
+          repository: bytedance/bytehook
+          path: bytehook
+          ref: v1.7.1
+
+      - name: Setup Android NDK and CMake
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          ndk-version: r26c
+          cmake-version: 3.22.1
+
+      - name: Build ByteHook
+        run: |
+          cd bytehook
+          mkdir -p build/${{ matrix.abi }}
+          cmake -B build/${{ matrix.abi }} \
+            -DCMAKE_TOOLCHAIN_FILE=${ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=${{ matrix.abi }} \
+            -DANDROID_PLATFORM=android-21 \
+            -DBYTEHOOK_BUILD_SHARED=ON \
+            -DBYTEHOOK_BUILD_STATIC=OFF
+          cmake --build build/${{ matrix.abi }} --config Release
+          mkdir -p ../bytehook-install/${{ matrix.abi }}/lib/cmake/bytehook
+          cp build/${{ matrix.abi }}/libbytehook.so ../bytehook-install/${{ matrix.abi }}/lib/
+          # Create bytehook config for find_package
+          cat > ../bytehook-install/${{ matrix.abi }}/lib/cmake/bytehook/bytehook-config.cmake <<'EOF'
+          add_library(bytehook::bytehook SHARED IMPORTED)
+          set_target_properties(bytehook::bytehook PROPERTIES
+            IMPORTED_LOCATION "${CMAKE_CURRENT_LIST_DIR}/../../libbytehook.so"
+          )
+          EOF
+
+      - name: Build FCL Native Libraries
+        run: |
+          cd fcl-source/FCL/src/main/jni
+          mkdir -p build/${{ matrix.abi }}
+          cmake -B build/${{ matrix.abi }} \
+            -DCMAKE_TOOLCHAIN_FILE=${ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=${{ matrix.abi }} \
+            -DANDROID_PLATFORM=android-21 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -Dbytehook_DIR=$(pwd)/../../../../../bytehook-install/${{ matrix.abi }}/lib/cmake/bytehook
+          cmake --build build/${{ matrix.abi }} --config Release --target fcl pojavexec pojavexec_awt androidnsbypass linkerhook awt_headless awt_xawt vulkan_check vkshim glxshim jsound
+          # Copy built libraries to a staging area
+          mkdir -p ../../../../../native-libs/${{ matrix.abi }}
+          cp build/${{ matrix.abi }}/libfcl.so ../../../../../native-libs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/libpojavexec.so ../../../../../native-libs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/libpojavexec_awt.so ../../../../../native-libs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/libandroidnsbypass.so ../../../../../native-libs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/liblinkerhook.so ../../../../../native-libs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/libawt_headless.so ../../../../../native-libs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/libawt_xawt.so ../../../../../native-libs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/libvulkan_check.so ../../../../../native-libs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/libvkshim.so ../../../../../native-libs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/libglxshim.so ../../../../../native-libs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/libjsound.so ../../../../../native-libs/${{ matrix.abi }}/
+          # Also copy bytehook
+          cp ../../../../../bytehook-install/${{ matrix.abi }}/lib/libbytehook.so ../../../../../native-libs/${{ matrix.abi }}/
+
+      - name: Upload native libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: fcl-native-libs-${{ matrix.abi }}
+          path: native-libs/${{ matrix.abi }}/*.so
+          retention-days: 30
+
+  build:
+    name: Build APK (${{ matrix.abi }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: build-native
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a]
+        include:
+          - abi: arm64-v8a
+            arch: arm64
+          - abi: armeabi-v7a
+            arch: arm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Download native libraries
+        uses: actions/download-artifact@v4
+        with:
+          name: fcl-native-libs-${{ matrix.abi }}
+          path: native-libs/${{ matrix.abi }}
+
+      - name: Setup JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools-version: 34.0.0
+          ndk-version: r26c
+          cmake-version: 3.22.1
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Cache Android SDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/build-cache
+          key: ${{ runner.os }}-android-sdk-${{ hashFiles('**/*.gradle*') }}
+          restore-keys: |
+            ${{ runner.os }}-android-sdk-
+
+      - name: Make gradlew executable
+        run: chmod +x ./android/gradlew
+
+      - name: Generate debug keystore
+        run: |
+          cd ./android
+          keytool -genkeypair -v -keystore debug-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias lava-debug -storepass lava-debug -keypass lava-debug -dname "CN=LavaLauncher Debug, OU=LavaLauncher, O=LavaLauncher, L=Unknown, ST=Unknown, C=US"
+
+      - name: Configure Gradle properties
+        run: |
+          cat > ./android/local.properties <<EOF
+          sdk.dir=${ANDROID_SDK_ROOT}
+          ndk.dir=${ANDROID_NDK_HOME}
+          EOF
+
+      - name: Copy native libraries to app module
+        run: |
+          cd ./android
+          mkdir -p app/src/main/jniLibs/${{ matrix.abi }}
+          mkdir -p FCL/src/main/jniLibs/${{ matrix.abi }}
+          cp ../native-libs/${{ matrix.abi }}/*.so app/src/main/jniLibs/${{ matrix.abi }}/
+          cp ../native-libs/${{ matrix.abi }}/*.so FCL/src/main/jniLibs/${{ matrix.abi }}/
+
+      - name: Build lava_bridge native module
+        run: |
+          cd ./android/app/src/main/cpp
+          mkdir -p build/${{ matrix.abi }}
+          cmake -B build/${{ matrix.abi }} \
+            -DCMAKE_TOOLCHAIN_FILE=${ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=${{ matrix.abi }} \
+            -DANDROID_PLATFORM=android-21 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/${{ matrix.abi }} --config Release --target lava_bridge
+          cp build/${{ matrix.abi }}/liblava_bridge.so ../../../app/src/main/jniLibs/${{ matrix.abi }}/
+
+      - name: Download JRE runtime assets
+        run: |
+          cd ./android
+          mkdir -p app/src/main/assets/app_runtime/java
+          # Download JREs from FCL releases
+          for runtime in jre8 jre11 jre17 jre21; do
+            mkdir -p app/src/main/assets/app_runtime/java/${runtime}
+            # Universal
+            if [ ! -f app/src/main/assets/app_runtime/java/${runtime}/universal.tar.xz ]; then
+              echo "Downloading universal JRE: ${runtime}"
+              wget --show-progress "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3/runtime/${runtime}/universal.tar.xz" \
+                -O app/src/main/assets/app_runtime/java/${runtime}/universal.tar.xz
+              if [ ! -s app/src/main/assets/app_runtime/java/${runtime}/universal.tar.xz ]; then
+                echo "ERROR: Failed to download universal JRE ${runtime} or file is empty"
+                exit 1
+              fi
+            fi
+            # Architecture-specific
+            if [ ! -f app/src/main/assets/app_runtime/java/${runtime}/bin-${{ matrix.arch }}.tar.xz ]; then
+              echo "Downloading ${matrix.arch} JRE: ${runtime}"
+              wget --show-progress "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3/runtime/${runtime}/bin-${{ matrix.arch }}.tar.xz" \
+                -O app/src/main/assets/app_runtime/java/${runtime}/bin-${{ matrix.arch }}.tar.xz
+              if [ ! -s app/src/main/assets/app_runtime/java/${runtime}/bin-${{ matrix.arch }}.tar.xz ]; then
+                echo "ERROR: Failed to download ${matrix.arch} JRE ${runtime} or file is empty"
+                exit 1
+              fi
+            fi
+          done
+          # Verify all JRE files exist and are non-empty
+          for runtime in jre8 jre11 jre17 jre21; do
+            if [ ! -s app/src/main/assets/app_runtime/java/${runtime}/universal.tar.xz ]; then
+              echo "ERROR: universal.tar.xz for ${runtime} is missing or empty"
+              exit 1
+            fi
+            if [ ! -s app/src/main/assets/app_runtime/java/${runtime}/bin-${{ matrix.arch }}.tar.xz ]; then
+              echo "ERROR: bin-${{ matrix.arch }}.tar.xz for ${runtime} is missing or empty"
+              exit 1
+            fi
+          done
+          echo "All JRE assets downloaded and verified successfully"
+
+      - name: Build APK (${{ matrix.abi }})
+        run: |
+          cd ./android
+          ./gradlew :app:assemble${{ github.event.inputs.build_type || 'Release' }} \
+            -Pabi=${{ matrix.abi }} \
+            -Parch=${{ matrix.arch }} \
+            --no-daemon \
+            --stacktrace \
+            --info
+
+      - name: Upload APK (${{ matrix.abi }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: LavaLauncher-${{ matrix.abi }}-${{ github.event.inputs.build_type || 'release' }}
+          path: android/app/build/outputs/apk/**/*.apk
+          retention-days: 30
+
+  build-universal:
+    name: Build Universal APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: build-native
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Download native libraries for arm64-v8a
+        uses: actions/download-artifact@v4
+        with:
+          name: fcl-native-libs-arm64-v8a
+          path: native-libs/arm64-v8a
+
+      - name: Download native libraries for armeabi-v7a
+        uses: actions/download-artifact@v4
+        with:
+          name: fcl-native-libs-armeabi-v7a
+          path: native-libs/armeabi-v7a
+
+      - name: Setup JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools-version: 34.0.0
+          ndk-version: r26c
+          cmake-version: 3.22.1
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Cache Android SDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/build-cache
+          key: ${{ runner.os }}-android-sdk-${{ hashFiles('**/*.gradle*') }}
+          restore-keys: |
+            ${{ runner.os }}-android-sdk-
+
+      - name: Make gradlew executable
+        run: chmod +x ./android/gradlew
+
+      - name: Generate debug keystore
+        run: |
+          cd ./android
+          keytool -genkeypair -v -keystore debug-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias lava-debug -storepass lava-debug -keypass lava-debug -dname "CN=LavaLauncher Debug, OU=LavaLauncher, O=LavaLauncher, L=Unknown, ST=Unknown, C=US"
+
+      - name: Configure Gradle properties
+        run: |
+          cat > ./android/local.properties <<EOF
+          sdk.dir=${ANDROID_SDK_ROOT}
+          ndk.dir=${ANDROID_NDK_HOME}
+          EOF
+
+      - name: Copy native libraries for both ABIs
+        run: |
+          cd ./android
+          for abi in arm64-v8a armeabi-v7a; do
+            mkdir -p app/src/main/jniLibs/${abi}
+            mkdir -p FCL/src/main/jniLibs/${abi}
+            cp ../../native-libs/${abi}/*.so app/src/main/jniLibs/${abi}/
+            cp ../../native-libs/${abi}/*.so FCL/src/main/jniLibs/${abi}/
+          done
+
+      - name: Build lava_bridge for both ABIs
+        run: |
+          cd ./android/app/src/main/cpp
+          for abi in arm64-v8a armeabi-v7a; do
+            mkdir -p build/${abi}
+            cmake -B build/${abi} \
+              -DCMAKE_TOOLCHAIN_FILE=${ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake \
+              -DANDROID_ABI=${abi} \
+              -DANDROID_PLATFORM=android-21 \
+              -DCMAKE_BUILD_TYPE=Release
+            cmake --build build/${abi} --config Release --target lava_bridge
+            cp build/${abi}/liblava_bridge.so ../../../app/src/main/jniLibs/${abi}/
+          done
+
+      - name: Download JRE runtime assets for both ABIs
+        run: |
+          cd ./android
+          mkdir -p app/src/main/assets/app_runtime/java
+          for runtime in jre8 jre11 jre17 jre21; do
+            mkdir -p app/src/main/assets/app_runtime/java/${runtime}
+            # Universal
+            if [ ! -f app/src/main/assets/app_runtime/java/${runtime}/universal.tar.xz ]; then
+              echo "Downloading universal JRE: ${runtime}"
+              wget --show-progress "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3/runtime/${runtime}/universal.tar.xz" \
+                -O app/src/main/assets/app_runtime/java/${runtime}/universal.tar.xz
+              if [ ! -s app/src/main/assets/app_runtime/java/${runtime}/universal.tar.xz ]; then
+                echo "ERROR: Failed to download universal JRE ${runtime} or file is empty"
+                exit 1
+              fi
+            fi
+            # Architecture-specific for both ABIs
+            for arch in arm64 arm; do
+              if [ ! -f app/src/main/assets/app_runtime/java/${runtime}/bin-${arch}.tar.xz ]; then
+                echo "Downloading ${arch} JRE: ${runtime}"
+                wget --show-progress "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3/runtime/${runtime}/bin-${arch}.tar.xz" \
+                  -O app/src/main/assets/app_runtime/java/${runtime}/bin-${arch}.tar.xz
+                if [ ! -s app/src/main/assets/app_runtime/java/${runtime}/bin-${arch}.tar.xz ]; then
+                  echo "ERROR: Failed to download ${arch} JRE ${runtime} or file is empty"
+                  exit 1
+                fi
+              fi
+            done
+          done
+          # Verify all JRE files exist and are non-empty
+          for runtime in jre8 jre11 jre17 jre21; do
+            if [ ! -s app/src/main/assets/app_runtime/java/${runtime}/universal.tar.xz ]; then
+              echo "ERROR: universal.tar.xz for ${runtime} is missing or empty"
+              exit 1
+            fi
+            for arch in arm64 arm; do
+              if [ ! -s app/src/main/assets/app_runtime/java/${runtime}/bin-${arch}.tar.xz ]; then
+                echo "ERROR: bin-${arch}.tar.xz for ${runtime} is missing or empty"
+                exit 1
+              fi
+            done
+          done
+          echo "All JRE assets downloaded and verified successfully for both ABIs"
+
+      - name: Build Universal APK
+        run: |
+          cd ./android
+          ./gradlew :app:assemble${{ github.event.inputs.build_type || 'Release' }} \
+            --no-daemon \
+            --stacktrace \
+            --info
+
+      - name: Upload Universal APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LavaLauncher-universal-${{ github.event.inputs.build_type || 'release' }}
+          path: android/app/build/outputs/apk/**/universal/*.apk
+          retention-days: 90
+
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools-version: 34.0.0
+
+      - name: Run unit tests
+        run: |
+          cd ./android
+          chmod +x gradlew
+          ./gradlew test --no-daemon --stacktrace
+
+      - name: Run lint
+        run: |
+          cd ./android
+          ./gradlew lint --no-daemon --stacktrace

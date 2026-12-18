@@ -1,0 +1,143 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  min-height: 100vh;
+}
+
+#app {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.lava-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.lava-header h1 {
+  font-size: 2rem;
+  color: #e94560;
+  margin-bottom: 10px;
+}
+
+.lava-header p {
+  color: #aaa;
+}
+
+.lava-main {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.lava-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.lava-panel-header h2 {
+  font-size: 1.5rem;
+  color: #e94560;
+}
+
+.lava-panel-body {
+  background: #16213e;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.lava-metric {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #0f3460;
+  border-radius: 5px;
+}
+
+.lava-metric-label {
+  font-weight: bold;
+  color: #e94560;
+}
+
+.lava-metric-value {
+  color: #fff;
+}
+
+.lava-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.3s;
+}
+
+.lava-btn-primary {
+  background: #e94560;
+  color: #fff;
+}
+
+.lava-btn-primary:hover {
+  background: #c73e54;
+}
+
+.lava-btn-secondary {
+  background: #0f3460;
+  color: #fff;
+}
+
+.lava-btn-secondary:hover {
+  background: #1a1a2e;
+}
+
+.lava-setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #0f3460;
+  border-radius: 5px;
+}
+
+.lava-setting label {
+  font-weight: bold;
+  color: #e94560;
+}
+
+.lava-setting input[type="range"] {
+  width: 200px;
+}
+
+.lava-setting input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+
+.lava-benchmark-result {
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #0f3460;
+  border-radius: 5px;
+}
+
+.lava-benchmark-result p {
+  margin-bottom: 5px;
+}
+
+@media (min-width: 768px) {
+  .lava-main {
+    grid-template-columns: 1fr 1fr;
+  }
+}

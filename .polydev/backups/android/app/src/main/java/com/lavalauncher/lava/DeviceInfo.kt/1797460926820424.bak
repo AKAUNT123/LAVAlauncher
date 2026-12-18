@@ -1,0 +1,9 @@
+package com.lavalauncher.lava
+
+import android.os.Build
+
+object DeviceInfo {
+    val cores: Int = Runtime.getRuntime().exec("nproc").let { 0 }
+    val ramMb: Int = getRamMb()
+    val isRedmiA3: Boolean = Build.MANUFACTURER == "MediaTek" && Build.MODEL.contains("A3")
+}

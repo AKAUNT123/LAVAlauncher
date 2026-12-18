@@ -1,0 +1,9 @@
+rootProject.name = 'LavaLauncher'
+
+include ':app'
+include ':FCLCore'
+include ':FCLLibrary'
+include ':FCLauncher'
+include ':LWJGL-Pojav'
+include ':LWJGL-Boat'
+include ':ZipFileSystem'

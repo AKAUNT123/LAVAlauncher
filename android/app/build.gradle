@@ -1,0 +1,250 @@
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+apply plugin: 'com.facebook.react'
+
+android {
+    compileSdkVersion 34
+    buildToolsVersion "34.0.0"
+
+    defaultConfig {
+        applicationId "com.lavalauncher.app"
+        minSdkVersion 21
+        targetSdkVersion 34
+        versionCode 1
+        versionName "1.0.0"
+        ndk {
+            abiFilters "arm64-v8a", "armeabi-v7a"
+        }
+        multiDexEnabled true
+        externalNativeBuild {
+            cmake {
+                arguments "-DANDROID_STL=c++_shared"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            signingConfig signingConfigs.release
+        }
+        debug {
+            debuggable true
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("../release-key.jks")
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias "lava-key"
+            keyPassword System.getenv("KEY_PASSWORD")
+        }
+        debug {
+            storeFile file("../debug-key.jks")
+            storePassword "lava-debug"
+            keyAlias "lava-debug"
+            keyPassword "lava-debug"
+        }
+    }
+
+    packagingOptions {
+        pickFirst "**/libc++_shared.so"
+        pickFirst "**/libjvm.so"
+        pickFirst "**/libopenjdk.so"
+        pickFirst "**/libfcl.so"
+        pickFirst "**/libpojavexec.so"
+        pickFirst "**/libpojavexec_awt.so"
+        pickFirst "**/libbytehook.so"
+        pickFirst "**/libandroidnsbypass.so"
+        pickFirst "**/liblinkerhook.so"
+        pickFirst "**/libawt_headless.so"
+        pickFirst "**/libawt_xawt.so"
+        pickFirst "**/libvulkan_check.so"
+        pickFirst "**/libvkshim.so"
+        pickFirst "**/libglxshim.so"
+        pickFirst "**/libjsound.so"
+        exclude "META-INF/*.kotlin_module"
+        exclude "META-INF/DEPENDENCIES"
+        exclude "META-INF/LICENSE"
+        exclude "META-INF/NOTICE"
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a'
+            universalApk true
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += ['src/main/assets']
+            jniLibs.srcDirs += ['src/main/jniLibs']
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: "libs", include: ["*.jar", "*.aar"])
+    implementation "com.facebook.react:react-native:+"
+    implementation "androidx.appcompat:appcompat:1.6.1"
+    implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.1.0"
+    implementation "androidx.multidex:multidex:2.0.1"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0"
+
+    // FCL 1.1.8.8 modules (local)
+    implementation project(':FCLCore')
+    implementation project(':FCLLibrary')
+    implementation project(':FCLauncher')
+    implementation project(':LWJGL-Pojav')
+    implementation project(':LWJGL-Boat')
+    implementation project(':ZipFileSystem')
+
+    // FCL external dependencies (matching FCL 1.1.8.8)
+    implementation "com.google.code.gson:gson:2.10.1"
+    implementation "org.nanohttpd:nanohttpd:2.3.1"
+    implementation "org.apache.commons:commons-compress:1.25.0"
+    implementation "org.apache.commons:commons-io:2.13.0"
+    implementation "org.apache.commons:commons-lang3:3.13.0"
+    implementation "org.tukaani:xz:1.9"
+    implementation "com.github.steveice10:opennbt:1.5"
+    implementation "com.moandjiezana.toml:toml4j:0.7.2"
+    implementation "org.jenkins-ci:constant-pool-scanner:1.2"
+    implementation "com.github.bumptech.glide:glide:4.16.0"
+    implementation "com.github.Mathias-Boulay:android_gamepad_remapper:2.0.3"
+    implementation "com.bytedance:bytehook:1.0.9"
+    implementation "com.jaredrummler:android-device-names:2.1.0"
+    implementation "com.github.marschall.com.sun.nio.zipfs:ZipFileSystem:1.0"
+
+    // LWJGL 3.4.1 dependencies (with native libraries for arm64-v8a and armeabi-v7a)
+    def lwjglVersion = "3.4.1"
+    implementation "org.lwjgl:lwjgl:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-glfw:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-opengl:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-openal:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-freetype:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-stb:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-nanovg:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-vulkan:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-shaderc:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-spvc:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-spng:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-tinyfd:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-vma:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-lwjglx:${lwjglVersion}"
+    implementation "org.lwjgl:lwjgl-sdl:${lwjglVersion}"
+
+    // React Native specific
+    implementation "com.facebook.soloader:soloader:0.10.5"
+}
+
+// Task to download FCL native libraries from GitHub releases (fallback if not built)
+task downloadFclNativeLibs {
+    doLast {
+        def archs = ['arm64-v8a', 'armeabi-v7a']
+        def libs = [
+            'libfcl.so',
+            'libpojavexec.so',
+            'libpojavexec_awt.so',
+            'libbytehook.so',
+            'libandroidnsbypass.so',
+            'liblinkerhook.so',
+            'libawt_headless.so',
+            'libawt_xawt.so',
+            'libvulkan_check.so',
+            'libvkshim.so',
+            'libglxshim.so',
+            'libjsound.so'
+        ]
+        def baseUrl = "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3"
+
+        archs.each { arch ->
+            libs.each { lib ->
+                def url = "${baseUrl}/${arch}/${lib}"
+                def destDir = file("src/main/jniLibs/${arch}")
+                def destFile = file("${destDir}/${lib}")
+                destDir.mkdirs()
+                if (!destFile.exists()) {
+                    println "Downloading ${url} -> ${destFile}"
+                    def connection = new URL(url).openConnection()
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0")
+                    connection.connect()
+                    if (connection.responseCode == 200) {
+                        destFile.withOutputStream { it << connection.inputStream }
+                        println "Downloaded ${lib} for ${arch}"
+                    } else {
+                        println "Warning: Could not download ${lib} for ${arch} (HTTP ${connection.responseCode})"
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Task to prepare Java runtime assets (JRE 8, 11, 17, 21)
+task prepareJavaRuntimeAssets {
+    doLast {
+        def runtimes = ['jre8', 'jre11', 'jre17', 'jre21']
+        def baseUrl = "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3/runtime"
+
+        runtimes.each { runtime ->
+            def destDir = file("src/main/assets/app_runtime/java/${runtime}")
+            destDir.mkdirs()
+            def universalFile = file("${destDir}/universal.tar.xz")
+            def archFile = file("${destDir}/bin-${project.hasProperty('arch') ? project.arch : 'arm64'}.tar.xz")
+
+            if (!universalFile.exists()) {
+                def url = "${baseUrl}/${runtime}/universal.tar.xz"
+                println "Downloading ${url}"
+                def connection = new URL(url).openConnection()
+                connection.setRequestProperty("User-Agent", "Mozilla/5.0")
+                connection.connect()
+                if (connection.responseCode == 200) {
+                    universalFile.withOutputStream { it << connection.inputStream }
+                }
+            }
+            if (!archFile.exists()) {
+                def arch = project.hasProperty('arch') ? project.arch : 'arm64'
+                def url = "${baseUrl}/${runtime}/bin-${arch}.tar.xz"
+                println "Downloading ${url}"
+                def connection = new URL(url).openConnection()
+                connection.setRequestProperty("User-Agent", "Mozilla/5.0")
+                connection.connect()
+                if (connection.responseCode == 200) {
+                    archFile.withOutputStream { it << connection.inputStream }
+                }
+            }
+        }
+    }
+}
+
+// Make download tasks run before build
+tasks.whenTaskAdded { task ->
+    if (task.name.startsWith('assemble') || task.name.startsWith('bundle')) {
+        task.dependsOn 'downloadFclNativeLibs'
+        task.dependsOn 'prepareJavaRuntimeAssets'
+    }
+}

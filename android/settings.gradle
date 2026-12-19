@@ -1,6 +1,7 @@
 rootProject.name = 'LavaLauncher'
 
 include ':app'
+include ':FCL'
 include ':FCLCore'
 include ':FCLLibrary'
 include ':FCLauncher'

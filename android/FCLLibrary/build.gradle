@@ -25,12 +25,22 @@ android {
         main {
             java {
                 exclude '**/crash/CrashReportActivity.java'
+                exclude '**/crash/CrashReporter.java'
                 exclude '**/view/FCLButton.java'
                 exclude '**/view/FCLTabLayout.java'
                 exclude '**/view/FCLConstraintLayout.java'
                 exclude '**/view/FCLDynamicIsland.java'
                 exclude '**/ui/FCLBaseUI.java'
                 exclude '**/ui/FCLBasePage.java'
+                exclude '**/ui/FCLCommonPage.java'
+                exclude '**/ui/FCLTempPage.java'
+                exclude '**/ui/FCLCommonUI.java'
+                exclude '**/ui/FCLMultiPageUI.java'
+                exclude '**/ui/FCLMultiPageUICallback.java'
+                exclude '**/dialog/FCLAlertDialog.java'
+                exclude '**/dialog/FCLColorPickerDialog.java'
+                exclude '**/browser/FileBrowserActivity.java'
+                exclude '**/anim/DynamicIslandAnim.java'
             }
         }
     }

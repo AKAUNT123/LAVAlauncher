@@ -5,7 +5,6 @@ apply from: "../../node_modules/react-native/react.gradle"
 
 android {
     namespace = "com.lavalauncher.app"
-    compileSdkVersion 34
     compileSdk 34
     buildToolsVersion "34.0.0"
     ndkVersion "27.3.13750724"

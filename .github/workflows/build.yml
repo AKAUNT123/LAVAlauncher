@@ -71,6 +71,8 @@ jobs:
           set(bytehook_FOUND TRUE)
           set(bytehook_LIBRARY "$STUB_DIR/lib/libbytehook.so")
           set(bytehook_INCLUDE_DIR "$STUB_DIR/lib")
+          add_library(bytehook::bytehook IMPORTED SHARED)
+          set_target_properties(bytehook::bytehook PROPERTIES IMPORTED_LOCATION "${bytehook_LIBRARY}")
           EOF
 
       - name: Build FCL Native Libraries

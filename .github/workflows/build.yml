@@ -44,40 +44,12 @@ jobs:
           path: fcl-source
           submodules: recursive
 
-      - name: Checkout ByteHook (dependency for native build)
-        uses: actions/checkout@v4
-        with:
-          repository: bytedance/bytehook
-          path: bytehook
-          ref: v1.7.1
-
       - name: Setup Android NDK and CMake
         uses: android-actions/setup-android@v3
         with:
           api-level: 34
           ndk-version: r26c
           cmake-version: 3.22.1
-
-      - name: Build ByteHook
-        run: |
-          cd bytehook
-          mkdir -p build/${{ matrix.abi }}
-          cmake -B build/${{ matrix.abi }} \
-            -DCMAKE_TOOLCHAIN_FILE=${ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake \
-            -DANDROID_ABI=${{ matrix.abi }} \
-            -DANDROID_PLATFORM=android-21 \
-            -DBYTEHOOK_BUILD_SHARED=ON \
-            -DBYTEHOOK_BUILD_STATIC=OFF
-          cmake --build build/${{ matrix.abi }} --config Release
-          mkdir -p ../bytehook-install/${{ matrix.abi }}/lib/cmake/bytehook
-          cp build/${{ matrix.abi }}/libbytehook.so ../bytehook-install/${{ matrix.abi }}/lib/
-          # Create bytehook config for find_package
-          cat > ../bytehook-install/${{ matrix.abi }}/lib/cmake/bytehook/bytehook-config.cmake <<'EOF'
-          add_library(bytehook::bytehook SHARED IMPORTED)
-          set_target_properties(bytehook::bytehook PROPERTIES
-            IMPORTED_LOCATION "${CMAKE_CURRENT_LIST_DIR}/../../libbytehook.so"
-          )
-          EOF
 
       - name: Build FCL Native Libraries
         run: |
@@ -88,7 +60,7 @@ jobs:
             -DANDROID_ABI=${{ matrix.abi }} \
             -DANDROID_PLATFORM=android-21 \
             -DCMAKE_BUILD_TYPE=Release \
-            -Dbytehook_DIR=$(pwd)/../../../../../bytehook-install/${{ matrix.abi }}/lib/cmake/bytehook
+
           cmake --build build/${{ matrix.abi }} --config Release --target fcl pojavexec pojavexec_awt androidnsbypass linkerhook awt_headless awt_xawt vulkan_check vkshim glxshim jsound
           # Copy built libraries to a staging area
           mkdir -p ../../../../../native-libs/${{ matrix.abi }}
@@ -103,9 +75,6 @@ jobs:
           cp build/${{ matrix.abi }}/libvkshim.so ../../../../../native-libs/${{ matrix.abi }}/
           cp build/${{ matrix.abi }}/libglxshim.so ../../../../../native-libs/${{ matrix.abi }}/
           cp build/${{ matrix.abi }}/libjsound.so ../../../../../native-libs/${{ matrix.abi }}/
-          # Also copy bytehook
-          cp ../../../../../bytehook-install/${{ matrix.abi }}/lib/libbytehook.so ../../../../../native-libs/${{ matrix.abi }}/
-
       - name: Upload native libraries
         uses: actions/upload-artifact@v4
         with:

@@ -206,7 +206,7 @@ public final class CompressingUtils {
         if (useTempFile)
             env.put("useTempFile", true);
         try {
-            return FileSystems.newFileSystem(zipFile, env);
+            return FileSystems.newFileSystem(java.net.URI.create("zip:" + zipFile.toURI()), env);
         } catch (ZipError error) {
             // Since Java 8 throws ZipError stupidly
             throw new ZipException(error.getMessage());

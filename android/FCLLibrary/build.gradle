@@ -46,6 +46,7 @@ android {
                 exclude '**/view/FCLSwitch.java'
                 exclude '**/view/HorizontalListView.java'
                 exclude '**/view/FCLUILayout.java'
+                exclude '**/view/color/ColorPickerView.java'
                 exclude '**/ui/FCLBaseUI.java'
                 exclude '**/ui/FCLBasePage.java'
                 exclude '**/ui/FCLCommonPage.java'

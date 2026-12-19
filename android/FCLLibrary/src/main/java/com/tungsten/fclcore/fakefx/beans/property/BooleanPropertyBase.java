@@ -20,6 +20,7 @@ public abstract class BooleanPropertyBase extends BooleanProperty {
     @Override public void set(boolean newValue) { value = newValue; }
     @Override public Boolean getValue() { return value; }
     @Override public void setValue(Boolean v) { if (v == null) set(false); else set(v); }
+    @Override public boolean booleanValue() { return value; }
     @Override public boolean isBound() { return false; }
     @Override public void bind(ObservableValue<? extends Boolean> observable) {}
     @Override public void unbind() {}

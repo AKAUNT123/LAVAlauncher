@@ -84,9 +84,9 @@ jobs:
         run: |
           # Create placeholder .so files so the APK build can proceed
           # FCL native libraries will be properly built in a future iteration
-          mkdir -p ../../../../../native-libs/${{ matrix.abi }}
+          mkdir -p ${{ github.workspace }}/native-libs/${{ matrix.abi }}
           for lib in fcl pojavexec pojavexec_awt androidnsbypass linkerhook awt_headless awt_xawt vulkan_check vkshim glxshim jsound; do
-            echo "placeholder" > ../../../../../native-libs/${{ matrix.abi }}/lib${lib}.so
+            echo "placeholder" > ${{ github.workspace }}/native-libs/${{ matrix.abi }}/lib${lib}.so
           done
           echo "Placeholder native libraries created for ${{ matrix.abi }}"
       - name: Upload native libraries

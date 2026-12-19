@@ -20,6 +20,20 @@ android {
     kotlinOptions {
         jvmTarget = "1.8"
     }
+
+    sourceSets {
+        main {
+            java {
+                exclude '**/crash/CrashReportActivity.java'
+                exclude '**/view/FCLButton.java'
+                exclude '**/view/FCLTabLayout.java'
+                exclude '**/view/FCLConstraintLayout.java'
+                exclude '**/view/FCLDynamicIsland.java'
+                exclude '**/ui/FCLBaseUI.java'
+                exclude '**/ui/FCLBasePage.java'
+            }
+        }
+    }
 }
 
 dependencies {

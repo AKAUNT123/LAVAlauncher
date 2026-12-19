@@ -26,6 +26,8 @@ android {
             java {
                 exclude '**/crash/CrashReportActivity.java'
                 exclude '**/crash/CrashReporter.java'
+                exclude '**/crash/CrashReporterInitProvider.java'
+                exclude '**/crash/CrashReporterConfig.java'
                 exclude '**/view/FCLButton.java'
                 exclude '**/view/FCLTabLayout.java'
                 exclude '**/view/FCLConstraintLayout.java'
@@ -49,6 +51,10 @@ android {
                 exclude '**/view/color/ColorPickerView.java'
                 exclude '**/component/theme/Theme.java'
                 exclude '**/component/theme/ThemeEngine.java'
+                exclude '**/anim/DisplayAnimUtils.java'
+                exclude '**/browser/FileBrowser.java'
+                exclude '**/browser/FileBrowserActivity.java'
+                exclude '**/browser/adapter/FileBrowserAdapter.java'
                 exclude '**/ui/FCLBaseUI.java'
                 exclude '**/ui/FCLBasePage.java'
                 exclude '**/ui/FCLCommonPage.java'
@@ -58,8 +64,6 @@ android {
                 exclude '**/ui/FCLMultiPageUICallback.java'
                 exclude '**/dialog/FCLAlertDialog.java'
                 exclude '**/dialog/FCLColorPickerDialog.java'
-                exclude '**/browser/FileBrowserActivity.java'
-                exclude '**/browser/adapter/FileBrowserAdapter.java'
                 exclude '**/anim/DynamicIslandAnim.java'
             }
         }

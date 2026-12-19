@@ -6,6 +6,7 @@
 #include <pthread.h>
 #include <sched.h>
 #include <sys/sysinfo.h>
+#include <sys/resource.h>
 #include <unistd.h>
 #include <fstream>
 #include <vector>

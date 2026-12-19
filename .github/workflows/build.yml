@@ -68,11 +68,16 @@ jobs:
             -o $STUB_DIR/lib/libbytehook.so \
             $STUB_DIR/bytehook_stub.c
           cat > $STUB_DIR/lib/cmake/bytehook/bytehook-config.cmake <<EOF
+          cmake_policy(SET CMP0111 OLD)
           set(bytehook_FOUND TRUE)
           set(bytehook_LIBRARY "$STUB_DIR/lib/libbytehook.so")
           set(bytehook_INCLUDE_DIR "$STUB_DIR/lib")
           add_library(bytehook::bytehook IMPORTED SHARED)
-          set_target_properties(bytehook::bytehook PROPERTIES IMPORTED_LOCATION "${bytehook_LIBRARY}")
+          set_target_properties(bytehook::bytehook PROPERTIES 
+              IMPORTED_LOCATION "${bytehook_LIBRARY}"
+              IMPORTED_LOCATION_RELEASE "${bytehook_LIBRARY}"
+              IMPORTED_LOCATION_DEBUG "${bytehook_LIBRARY}"
+          )
           EOF
 
       - name: Build FCL Native Libraries

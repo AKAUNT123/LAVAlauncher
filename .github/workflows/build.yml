@@ -174,8 +174,8 @@ jobs:
       - name: Copy native libraries to app module
         run: |
           cd ./android
-          mkdir -p app/src/main/jniLibs/${{ matrix.abi }}
-          cp ../native-libs/${{ matrix.abi }}/*.so app/src/main/jniLibs/${{ matrix.abi }}/
+          mkdir -p app/src/jniLibs/${{ matrix.abi }}
+          cp ../native-libs/${{ matrix.abi }}/*.so app/src/jniLibs/${{ matrix.abi }}/
 
       - name: Build lava_bridge native module
         run: |
@@ -187,7 +187,7 @@ jobs:
             -DANDROID_PLATFORM=android-21 \
             -DCMAKE_BUILD_TYPE=Release
           cmake --build build/${{ matrix.abi }} --config Release --target lava_bridge
-          cp build/${{ matrix.abi }}/liblava_bridge.so ../../../app/src/main/jniLibs/${{ matrix.abi }}/
+          cp build/${{ matrix.abi }}/liblava_bridge.so ../../../app/src/jniLibs/${{ matrix.abi }}/
 
       - name: Download JRE runtime assets
         run: |
@@ -323,8 +323,8 @@ jobs:
         run: |
           cd ./android
           for abi in arm64-v8a armeabi-v7a; do
-            mkdir -p app/src/main/jniLibs/${abi}
-            cp ../native-libs/${abi}/*.so app/src/main/jniLibs/${abi}/
+            mkdir -p app/src/jniLibs/${abi}
+            cp ../native-libs/${abi}/*.so app/src/jniLibs/${abi}/
           done
 
       - name: Build lava_bridge for both ABIs
@@ -338,7 +338,7 @@ jobs:
               -DANDROID_PLATFORM=android-21 \
               -DCMAKE_BUILD_TYPE=Release
             cmake --build build/${abi} --config Release --target lava_bridge
-            cp build/${abi}/liblava_bridge.so ../../../app/src/main/jniLibs/${abi}/
+            cp build/${abi}/liblava_bridge.so ../../../app/src/jniLibs/${abi}/
           done
 
       - name: Download JRE runtime assets for both ABIs

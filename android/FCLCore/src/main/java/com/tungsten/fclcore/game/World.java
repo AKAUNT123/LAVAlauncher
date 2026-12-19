@@ -117,7 +117,7 @@ public class World {
     private void getWorldName(Path levelDat) throws IOException {
         CompoundTag nbt = parseLevelDat(levelDat);
 
-        CompoundTag data = nbt.get("Data");
+        CompoundTag data = nbt.get("Data", CompoundTag.class);
         if (data == null)
             throw new IOException("level.dat missing Data");
 
@@ -133,7 +133,7 @@ public class World {
 
         gameVersion = null;
         if (data.get("Version") instanceof CompoundTag) {
-            CompoundTag version = data.get("Version");
+            CompoundTag version = data.get("Version", CompoundTag.class);
 
             if (version.get("Name") instanceof StringTag)
                 gameVersion = version.<StringTag>get("Name").getValue();
@@ -146,8 +146,8 @@ public class World {
 
         // Change the name recorded in level.dat
         CompoundTag nbt = readLevelDat();
-        CompoundTag data = nbt.get("Data");
-        data.put(new StringTag("LevelName", newName));
+        CompoundTag data = nbt.get("Data", CompoundTag.class);
+        data.put("LevelName", new StringTag(newName));
         writeLevelDat(nbt);
 
         // then change the folder's name

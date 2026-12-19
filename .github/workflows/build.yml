@@ -129,11 +129,14 @@ jobs:
 
       - name: Build APKs
         run: |
+          # Download and use Gradle distribution directly (avoids corrupted wrapper jar)
+          wget -q "https://services.gradle.org/distributions/gradle-8.5-bin.zip" -O /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          export PATH="/tmp/gradle-8.5/bin:$PATH"
           cd ./android
-          ./gradlew :app:assemble${{ github.event.inputs.build_type || 'Debug' }} \
+          gradle :app:assemble${{ github.event.inputs.build_type || 'Debug' }} \
             --no-daemon \
-            --stacktrace \
-            --info
+            --stacktrace
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4

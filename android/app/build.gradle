@@ -1,6 +1,5 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
-apply plugin: 'com.facebook.react'
 
 android {
     compileSdkVersion 34
@@ -27,7 +26,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.debug
         }
         debug {
             debuggable true
@@ -36,37 +35,25 @@ android {
     }
 
     signingConfigs {
-        release {
-            // Use release keystore if available (via env vars), otherwise fall back to debug
-            def releaseKeystore = file("../release-key.jks")
-            if (releaseKeystore.exists() && System.getenv("KEYSTORE_PASSWORD") && System.getenv("KEY_PASSWORD")) {
-                storeFile releaseKeystore
-                storePassword System.getenv("KEYSTORE_PASSWORD")
-                keyAlias "lava-key"
-                keyPassword System.getenv("KEY_PASSWORD")
-            } else {
-                // Fallback: generate debug keystore for CI builds
-                def debugKeystore = file("../debug-key.jks")
-                if (!debugKeystore.exists()) {
-                    def keystoreDir = file("../")
-                    def genKey = ["keytool", "-genkeypair", "-alias", "lava-debug",
-                        "-keyalg", "RSA", "-keysize", "2048",
-                        "-validity", "10000",
-                        "-keystore", debugKeystore.absolutePath,
-                        "-storepass", "lava-debug",
-                        "-keypass", "lava-debug",
-                        "-dname", "CN=LavaDebug, O=LavaLauncher, C=US"]
-                    def proc = genKey.execute()
-                    proc.waitFor()
-                }
-                storeFile debugKeystore
-                storePassword "lava-debug"
-                keyAlias "lava-debug"
-                keyPassword "lava-debug"
-            }
-        }
         debug {
-            // Let Gradle auto-generate debug keystore
+            // Generate debug keystore for CI builds
+            def debugKeystore = file("../debug-key.jks")
+            if (!debugKeystore.exists()) {
+                def keystoreDir = file("../")
+                def genKey = ["keytool", "-genkeypair", "-alias", "lava-debug",
+                    "-keyalg", "RSA", "-keysize", "2048",
+                    "-validity", "10000",
+                    "-keystore", debugKeystore.absolutePath,
+                    "-storepass", "lava-debug",
+                    "-keypass", "lava-debug",
+                    "-dname", "CN=LavaDebug, O=LavaLauncher, C=US"]
+                def proc = genKey.execute()
+                proc.waitFor()
+            }
+            storeFile debugKeystore
+            storePassword "lava-debug"
+            keyAlias "lava-debug"
+            keyPassword "lava-debug"
         }
     }
 
@@ -86,6 +73,7 @@ android {
         pickFirst "**/libvkshim.so"
         pickFirst "**/libglxshim.so"
         pickFirst "**/libjsound.so"
+        pickFirst "**/liblava_bridge.so"
         exclude "META-INF/*.kotlin_module"
         exclude "META-INF/DEPENDENCIES"
         exclude "META-INF/LICENSE"
@@ -129,7 +117,6 @@ android {
 
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar", "*.aar"])
-    implementation "com.facebook.react:react-native:+"
     implementation "androidx.appcompat:appcompat:1.6.1"
     implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.1.0"
     implementation "androidx.multidex:multidex:2.0.1"
@@ -176,118 +163,4 @@ dependencies {
     implementation "org.lwjgl:lwjgl-vma:${lwjglVersion}"
     implementation "org.lwjgl:lwjgl-lwjglx:${lwjglVersion}"
     implementation "org.lwjgl:lwjgl-sdl:${lwjglVersion}"
-
-    // React Native specific
-    implementation "com.facebook.soloader:soloader:0.10.5"
-}
-
-// Task to download FCL native libraries from GitHub releases (fallback if not built) with verification
-task downloadFclNativeLibs {
-    doLast {
-        def archs = ['arm64-v8a', 'armeabi-v7a']
-        def libs = [
-            'libfcl.so',
-            'libpojavexec.so',
-            'libpojavexec_awt.so',
-            'libbytehook.so',
-            'libandroidnsbypass.so',
-            'liblinkerhook.so',
-            'libawt_headless.so',
-            'libawt_xawt.so',
-            'libvulkan_check.so',
-            'libvkshim.so',
-            'libglxshim.so',
-            'libjsound.so'
-        ]
-        def baseUrl = "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3"
-
-        archs.each { arch ->
-            libs.each { lib ->
-                def url = "${baseUrl}/${arch}/${lib}"
-                def destDir = file("src/main/jniLibs/${arch}")
-                def destFile = file("${destDir}/${lib}")
-                destDir.mkdirs()
-                if (!destFile.exists() || destFile.length() == 0) {
-                    println "Downloading ${url} -> ${destFile}"
-                    def connection = new URL(url).openConnection()
-                    connection.setRequestProperty("User-Agent", "Mozilla/5.0")
-                    connection.connect()
-                    if (connection.responseCode == 200) {
-                        destFile.withOutputStream { it << connection.inputStream }
-                        println "Downloaded ${lib} for ${arch} (${destFile.length()} bytes)"
-                    } else {
-                        throw new GradleException("Failed to download ${lib} for ${arch}: HTTP ${connection.responseCode}")
-                    }
-                }
-                // Verify file exists and is not empty
-                if (!destFile.exists() || destFile.length() == 0) {
-                    throw new GradleException("Native library ${lib} for ${arch} is missing or empty after download")
-                }
-            }
-        }
-        println "All FCL native libraries downloaded and verified successfully"
-    }
-}
-
-// Task to prepare Java runtime assets (JRE 8, 11, 17, 21) with verification
-task prepareJavaRuntimeAssets {
-    doLast {
-        def runtimes = ['jre8', 'jre11', 'jre17', 'jre21']
-        def baseUrl = "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3/runtime"
-        def arch = project.hasProperty('arch') ? project.arch : 'arm64'
-
-        runtimes.each { runtime ->
-            def destDir = file("src/main/assets/app_runtime/java/${runtime}")
-            destDir.mkdirs()
-            def universalFile = file("${destDir}/universal.tar.xz")
-            def archFile = file("${destDir}/bin-${arch}.tar.xz")
-
-            // Download universal JRE
-            if (!universalFile.exists() || universalFile.length() == 0) {
-                def url = "${baseUrl}/${runtime}/universal.tar.xz"
-                println "Downloading universal JRE: ${url}"
-                def connection = new URL(url).openConnection()
-                connection.setRequestProperty("User-Agent", "Mozilla/5.0")
-                connection.connect()
-                if (connection.responseCode == 200) {
-                    universalFile.withOutputStream { it << connection.inputStream }
-                    println "Downloaded universal.tar.xz for ${runtime} (${universalFile.length()} bytes)"
-                } else {
-                    throw new GradleException("Failed to download universal JRE ${runtime}: HTTP ${connection.responseCode}")
-                }
-            }
-            // Verify universal file
-            if (!universalFile.exists() || universalFile.length() == 0) {
-                throw new GradleException("Universal JRE file for ${runtime} is missing or empty after download")
-            }
-
-            // Download architecture-specific JRE
-            if (!archFile.exists() || archFile.length() == 0) {
-                def url = "${baseUrl}/${runtime}/bin-${arch}.tar.xz"
-                println "Downloading ${arch} JRE: ${url}"
-                def connection = new URL(url).openConnection()
-                connection.setRequestProperty("User-Agent", "Mozilla/5.0")
-                connection.connect()
-                if (connection.responseCode == 200) {
-                    archFile.withOutputStream { it << connection.inputStream }
-                    println "Downloaded bin-${arch}.tar.xz for ${runtime} (${archFile.length()} bytes)"
-                } else {
-                    throw new GradleException("Failed to download ${arch} JRE ${runtime}: HTTP ${connection.responseCode}")
-                }
-            }
-            // Verify arch-specific file
-            if (!archFile.exists() || archFile.length() == 0) {
-                throw new GradleException("Architecture-specific JRE file for ${runtime} (${arch}) is missing or empty after download")
-            }
-        }
-        println "All JRE assets downloaded and verified successfully for arch: ${arch}"
-    }
-}
-
-// Make download tasks run before build
-tasks.whenTaskAdded { task ->
-    if (task.name.startsWith('assemble') || task.name.startsWith('bundle')) {
-        task.dependsOn 'downloadFclNativeLibs'
-        task.dependsOn 'prepareJavaRuntimeAssets'
-    }
 }

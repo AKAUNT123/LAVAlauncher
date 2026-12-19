@@ -1,11 +1,9 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 
-apply from: "../../node_modules/react-native/react.gradle"
-
 android {
     namespace = "com.lavalauncher.app"
-    compileSdk 34
+    compileSdkVersion 34
     buildToolsVersion "34.0.0"
     ndkVersion "27.3.13750724"
 

@@ -1,6 +1,8 @@
 package com.tungsten.fclcore.fakefx.beans;
 
+import org.jetbrains.annotations.Nullable;
+
 public interface Observable {
-    void addListener(InvalidationListener listener);
-    void removeListener(InvalidationListener listener);
+    void addListener(@Nullable InvalidationListener listener);
+    void removeListener(@Nullable InvalidationListener listener);
 }

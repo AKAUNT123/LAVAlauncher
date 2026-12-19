@@ -1,9 +1,12 @@
 package com.tungsten.fclcore.fakefx.beans.value;
 
+import com.tungsten.fclcore.fakefx.beans.InvalidationListener;
+import org.jetbrains.annotations.Nullable;
+
 public interface ObservableValue<T> {
     T getValue();
-    void addListener(InvalidationListener listener);
-    void removeListener(InvalidationListener listener);
-    void addListener(ChangeListener<? super T> listener);
-    void removeListener(ChangeListener<? super T> listener);
+    void addListener(@Nullable InvalidationListener listener);
+    void removeListener(@Nullable InvalidationListener listener);
+    void addListener(@Nullable ChangeListener<? super T> listener);
+    void removeListener(@Nullable ChangeListener<? super T> listener);
 }

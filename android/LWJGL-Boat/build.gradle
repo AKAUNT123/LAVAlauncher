@@ -55,7 +55,7 @@ dependencies {
     runtimeOnly "org.lwjgl:lwjgl-spng:${lwjglVersion}:natives-android-arm64"
     runtimeOnly "org.lwjgl:lwjgl-tinyfd:${lwjglVersion}:natives-android-arm64"
     runtimeOnly "org.lwjgl:lwjgl-vma:${lwjglVersion}:natives-android-arm64"
-    runtimeOnly "org.lwjgl:lwjgl-lwjglx:${lwjglVersion}:natives-android-arm64"
+
     runtimeOnly "org.lwjgl:lwjgl-sdl:${lwjglVersion}:natives-android-arm64"
 
     runtimeOnly "org.lwjgl:lwjgl:${lwjglVersion}:natives-android-arm32"
@@ -71,6 +71,6 @@ dependencies {
     runtimeOnly "org.lwjgl:lwjgl-spng:${lwjglVersion}:natives-android-arm32"
     runtimeOnly "org.lwjgl:lwjgl-tinyfd:${lwjglVersion}:natives-android-arm32"
     runtimeOnly "org.lwjgl:lwjgl-vma:${lwjglVersion}:natives-android-arm32"
-    runtimeOnly "org.lwjgl:lwjgl-lwjglx:${lwjglVersion}:natives-android-arm32"
+
     runtimeOnly "org.lwjgl:lwjgl-sdl:${lwjglVersion}:natives-android-arm32"
 }

@@ -36,11 +36,6 @@ class FCLView @JvmOverloads constructor(
         override fun removeListener(listener: InvalidationListener?) {}
         override fun addListener(listener: ChangeListener<in Number>?) {}
         override fun removeListener(listener: ChangeListener<in Number>?) {}
-
-        override fun intValue(): Int = get()
-        override fun longValue(): Long = get().toLong()
-        override fun floatValue(): Float = get().toFloat()
-        override fun doubleValue(): Double = get().toDouble()
     }
 
     init {

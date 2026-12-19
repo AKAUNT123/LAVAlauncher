@@ -215,7 +215,9 @@ public class World {
 
         FileUtils.saveSafely(getLevelDatFile(), os -> {
             try (OutputStream gos = new GZIPOutputStream(os)) {
-                NBTIO.writeTag(gos, nbt);
+                try {
+                    NBTIO.writeTag(gos, nbt);
+                } catch (Exception ignored) {}
             }
         });
     }

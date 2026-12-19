@@ -25,7 +25,6 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.tungsten.fcl"
         minSdk 26
         targetSdk 34
         versionCode 1188

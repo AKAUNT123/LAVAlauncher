@@ -15,6 +15,8 @@ public abstract class IntegerPropertyBase extends IntegerProperty {
     @Override public void removeListener(InvalidationListener listener) {}
     @Override public void addListener(ChangeListener<? super Number> listener) {}
     @Override public void removeListener(ChangeListener<? super Number> listener) {}
+    @Override public int get() { return value; }
+    @Override public void set(int newValue) { value = newValue; }
     @Override public Object getBean() { return null; }
     @Override public String getName() { return ""; }
     public void invalidated() {}

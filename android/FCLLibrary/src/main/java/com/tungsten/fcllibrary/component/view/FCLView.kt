@@ -3,8 +3,10 @@ package com.tungsten.fcllibrary.component.view
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
+import com.tungsten.fclcore.fakefx.beans.InvalidationListener
 import com.tungsten.fclcore.fakefx.beans.property.IntegerProperty
 import com.tungsten.fclcore.fakefx.beans.property.IntegerPropertyBase
+import com.tungsten.fclcore.fakefx.beans.value.ChangeListener
 import com.tungsten.fcllibrary.R
 import com.tungsten.fcllibrary.component.theme.ThemeEngine
 
@@ -30,10 +32,10 @@ class FCLView @JvmOverloads constructor(
             return "theme"
         }
 
-        override fun addListener(listener: com.tungsten.fclcore.fakefx.beans.InvalidationListener) {}
-        override fun removeListener(listener: com.tungsten.fclcore.fakefx.beans.InvalidationListener) {}
-        override fun addListener(listener: com.tungsten.fclcore.fakefx.beans.value.ChangeListener<in Number>) {}
-        override fun removeListener(listener: com.tungsten.fclcore.fakefx.beans.value.ChangeListener<in Number>) {}
+        override fun addListener(listener: InvalidationListener) {}
+        override fun removeListener(listener: InvalidationListener) {}
+        override fun addListener(listener: ChangeListener<in Number>) {}
+        override fun removeListener(listener: ChangeListener<in Number>) {}
 
         override fun intValue(): Int = get()
         override fun longValue(): Long = get().toLong()

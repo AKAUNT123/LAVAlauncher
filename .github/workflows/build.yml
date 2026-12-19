@@ -48,7 +48,7 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           api-level: 34
-          ndk-version: r26c
+          ndk-version: r26b
           cmake-version: 3.22.1
 
       - name: Build FCL Native Libraries
@@ -121,7 +121,7 @@ jobs:
         with:
           api-level: 34
           build-tools-version: 34.0.0
-          ndk-version: r26c
+          ndk-version: r26b
           cmake-version: 3.22.1
 
       - name: Cache Gradle packages
@@ -270,7 +270,7 @@ jobs:
         with:
           api-level: 34
           build-tools-version: 34.0.0
-          ndk-version: r26c
+          ndk-version: r26b
           cmake-version: 3.22.1
 
       - name: Cache Gradle packages

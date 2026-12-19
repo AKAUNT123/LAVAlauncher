@@ -17,7 +17,6 @@ on:
           - debug
 
 env:
-  GRADLE_OPTS: "-Xmx4g -Dorg.gradle.daemon=false -Dorg.gradle.parallel=true"
   JAVA_VERSION: "17"
   ANDROID_ABIS: "arm64-v8a,armeabi-v7a"
 

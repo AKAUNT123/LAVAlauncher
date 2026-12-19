@@ -124,31 +124,17 @@ dependencies {
     implementation "androidx.multidex:multidex:2.0.1"
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0"
 
-    // FCL 1.1.8.8 modules (local)
-    implementation project(':FCLCore')
-    implementation project(':FCLLibrary')
-    implementation project(':FCLauncher')
-    implementation project(':LWJGL-Pojav')
-    implementation project(':LWJGL-Boat')
-    implementation project(':ZipFileSystem')
-
-    // FCL external dependencies (matching FCL 1.1.8.8)
+    // Core dependencies available on Maven Central
     implementation "com.google.code.gson:gson:2.10.1"
     implementation "org.nanohttpd:nanohttpd:2.3.1"
     implementation "org.apache.commons:commons-compress:1.25.0"
-    implementation "org.apache.commons:commons-io:2.13.0"
+    implementation "commons-io:commons-io:2.13.0"
     implementation "org.apache.commons:commons-lang3:3.13.0"
     implementation "org.tukaani:xz:1.9"
-    implementation "com.github.steveice10:opennbt:1.5"
     implementation "com.moandjiezana.toml:toml4j:0.7.2"
-    implementation "org.jenkins-ci:constant-pool-scanner:1.2"
-    implementation "com.github.bumptech.glide:glide:4.16.0"
-    implementation "com.github.Mathias-Boulay:android_gamepad_remapper:2.0.3"
-    implementation "com.bytedance:bytehook:1.0.9"
     implementation "com.jaredrummler:android-device-names:2.1.0"
-    implementation "com.github.marschall.com.sun.nio.zipfs:ZipFileSystem:1.0"
 
-    // LWJGL 3.4.1 dependencies (with native libraries for arm64-v8a and armeabi-v7a)
+    // LWJGL 3.4.1 dependencies (native libs excluded - placeholder .so files used)
     def lwjglVersion = "3.4.1"
     implementation "org.lwjgl:lwjgl:${lwjglVersion}"
     implementation "org.lwjgl:lwjgl-glfw:${lwjglVersion}"
@@ -156,13 +142,5 @@ dependencies {
     implementation "org.lwjgl:lwjgl-openal:${lwjglVersion}"
     implementation "org.lwjgl:lwjgl-freetype:${lwjglVersion}"
     implementation "org.lwjgl:lwjgl-stb:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-nanovg:${lwjglVersion}"
     implementation "org.lwjgl:lwjgl-vulkan:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-shaderc:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-spvc:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-spng:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-tinyfd:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-vma:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-lwjglx:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-sdl:${lwjglVersion}"
 }

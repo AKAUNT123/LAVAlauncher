@@ -129,11 +129,10 @@ jobs:
 
       - name: Build APKs
         run: |
-          # Download Gradle 8.7.1 distribution
-          curl -sL --retry 3 --retry-delay 5 "https://download.gradle.org/distributions/gradle-8.7.1-bin.zip" -o /tmp/gradle.zip || \
-          curl -sL --retry 3 --retry-delay 5 "https://services.gradle.org/distributions/gradle-8.7.1-bin.zip" -o /tmp/gradle.zip
-          unzip -q /tmp/gradle.zip -d /tmp
-          export PATH="/tmp/gradle-8.7.1/bin:$PATH"
+          # Try to use system gradle, otherwise install via apt
+          if ! command -v gradle &> /dev/null; then
+            apt-get update -qq && apt-get install -y -qq gradle
+          fi
           cd ./android
           gradle :app:assemble${{ github.event.inputs.build_type || 'Debug' }} \
             --no-daemon \

@@ -4,6 +4,7 @@ import com.tungsten.fclcore.fakefx.beans.InvalidationListener;
 import com.tungsten.fclcore.fakefx.beans.Observable;
 import com.tungsten.fclcore.fakefx.beans.value.ChangeListener;
 import com.tungsten.fclcore.fakefx.beans.value.ObservableValue;
+import com.tungsten.fclcore.fakefx.beans.property.Property;
 
 public abstract class IntegerPropertyBase extends IntegerProperty {
     private int value = 0;
@@ -17,9 +18,12 @@ public abstract class IntegerPropertyBase extends IntegerProperty {
     @Override public void removeListener(ChangeListener<? super Number> listener) {}
     @Override public int get() { return value; }
     @Override public void set(int newValue) { value = newValue; }
+    @Override public void setValue(Number v) { if (v == null) set(0); else set(v.intValue()); }
     @Override public boolean isBound() { return false; }
     @Override public void bind(ObservableValue<? extends Number> observable) {}
     @Override public void unbind() {}
+    @Override public void bindBidirectional(Property<Number> other) {}
+    @Override public void unbindBidirectional(Property<Number> other) {}
     @Override public Object getBean() { return null; }
     @Override public String getName() { return ""; }
     public void invalidated() {}

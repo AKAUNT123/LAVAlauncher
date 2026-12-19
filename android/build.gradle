@@ -18,7 +18,7 @@ buildscript {
     dependencies {
         classpath("com.android.tools.build:gradle:8.1.4")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.0")
-        classpath("com.facebook.react:react-native-gradle-plugin:0.72.6")
+        classpath("com.facebook.react:react-native-gradle-plugin:${reactNativeVersion}")
     }
 }
 

@@ -17,7 +17,6 @@
  */
 package com.tungsten.fclcore.util.io;
 
-import com.github.marschall.com.sun.nio.zipfs.ZipFileSystemProvider;
 import com.tungsten.fclcore.util.Lang;
 import com.tungsten.fclcore.util.platform.OperatingSystem;
 
@@ -31,7 +30,6 @@ import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.*;
 import java.nio.file.*;
-import java.nio.file.spi.FileSystemProvider;
 import java.util.*;
 import java.util.zip.ZipError;
 import java.util.zip.ZipException;
@@ -41,7 +39,7 @@ import java.util.zip.ZipException;
  */
 public final class CompressingUtils {
 
-    private static final FileSystemProvider ZIPFS_PROVIDER = new ZipFileSystemProvider();
+
 
     private CompressingUtils() {
     }
@@ -208,10 +206,7 @@ public final class CompressingUtils {
         if (useTempFile)
             env.put("useTempFile", true);
         try {
-            if (ZIPFS_PROVIDER == null)
-                throw new FileSystemNotFoundException("Module jdk.zipfs does not exist");
-
-            return ZIPFS_PROVIDER.newFileSystem(zipFile, env);
+            return FileSystems.newFileSystem(zipFile, env);
         } catch (ZipError error) {
             // Since Java 8 throws ZipError stupidly
             throw new ZipException(error.getMessage());

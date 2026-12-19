@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upload_failed">Upload failed</string>
+    <string name="crash_reporter_share">Share crash report</string>
+    <string name="log_upload_success_title">Log upload successful</string>
+    <string name="log_upload_copy">Copy</string>
+    <string name="log_upload_open">Open</string>
+    <string name="log_upload_share">Share</string>
+    <string name="dialog_negative">Cancel</string>
+    <string name="crash_reporter_toast">Crash report saved</string>
+    <string name="log_upload_share_template">Log uploaded: %s</string>
+</resources>

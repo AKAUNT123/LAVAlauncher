@@ -127,6 +127,13 @@ dependencies {
     // React Native
 
 
+    // FCL module dependencies
+    implementation project(':FCLCore')
+    implementation project(':FCLLibrary')
+    implementation project(':FCL')
+    implementation project(':FCLauncher')
+    implementation project(':ZipFileSystem')
+
     // Core dependencies available on Maven Central
     implementation "com.google.code.gson:gson:2.10.1"
     implementation "org.nanohttpd:nanohttpd:2.3.1"

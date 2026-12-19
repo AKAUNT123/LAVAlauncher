@@ -5,6 +5,7 @@ import com.tungsten.fclcore.fakefx.beans.Observable;
 import com.tungsten.fclcore.fakefx.beans.value.ChangeListener;
 import com.tungsten.fclcore.fakefx.beans.value.ObservableValue;
 import com.tungsten.fclcore.fakefx.beans.property.Property;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class IntegerPropertyBase extends IntegerProperty {
     private int value = 0;
@@ -12,10 +13,10 @@ public abstract class IntegerPropertyBase extends IntegerProperty {
     public IntegerPropertyBase() {}
     public IntegerPropertyBase(int initialValue) { this.value = initialValue; }
 
-    @Override public void addListener(InvalidationListener listener) {}
-    @Override public void removeListener(InvalidationListener listener) {}
-    @Override public void addListener(ChangeListener<? super Number> listener) {}
-    @Override public void removeListener(ChangeListener<? super Number> listener) {}
+    @Override public void addListener(@Nullable InvalidationListener listener) {}
+    @Override public void removeListener(@Nullable InvalidationListener listener) {}
+    @Override public void addListener(@Nullable ChangeListener<? super Number> listener) {}
+    @Override public void removeListener(@Nullable ChangeListener<? super Number> listener) {}
     @Override public int get() { return value; }
     @Override public void set(int newValue) { value = newValue; }
     @Override public Number getValue() { return value; }

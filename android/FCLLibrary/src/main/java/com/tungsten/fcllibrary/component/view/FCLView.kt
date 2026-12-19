@@ -29,6 +29,11 @@ class FCLView @JvmOverloads constructor(
         override fun getName(): String {
             return "theme"
         }
+
+        override fun addListener(listener: com.tungsten.fclcore.fakefx.beans.InvalidationListener) {}
+        override fun removeListener(listener: com.tungsten.fclcore.fakefx.beans.InvalidationListener) {}
+        override fun addListener(listener: com.tungsten.fclcore.fakefx.beans.value.ChangeListener<in Number>) {}
+        override fun removeListener(listener: com.tungsten.fclcore.fakefx.beans.value.ChangeListener<in Number>) {}
     }
 
     init {

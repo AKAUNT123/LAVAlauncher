@@ -33,4 +33,9 @@ dependencies {
     implementation "org.jenkins-ci:constant-pool-scanner:1.2"
     implementation "org.nanohttpd:nanohttpd:2.3.1"
     implementation "org.apache.commons:commons-compress:1.25.0"
+
+    implementation "androidx.annotation:annotation:1.7.0"
+    implementation "androidx.appcompat:appcompat:1.6.1"
+
+    implementation project(":FCLCore")
 }

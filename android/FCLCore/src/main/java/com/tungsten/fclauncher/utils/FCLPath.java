@@ -12,6 +12,7 @@ public class FCLPath {
     public static final String JAVA_17_PATH = "";
     public static final String JAVA_21_PATH = "";
     public static final String LWJGL_DIR = "";
+    public static final String RUNTIME_DIR = "";
     public static File getExternalStorageDir() {
         return new File("");
     }

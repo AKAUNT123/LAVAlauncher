@@ -122,12 +122,12 @@ public class World {
             throw new IOException("level.dat missing Data");
 
         if (data.get("LevelName") instanceof StringTag)
-            worldName = data.<StringTag>get("LevelName").getValue();
+            worldName = ((StringTag) data.get("LevelName")).getValue();
         else
             throw new IOException("level.dat missing LevelName");
 
         if (data.get("LastPlayed") instanceof LongTag)
-            lastPlayed = data.<LongTag>get("LastPlayed").getValue();
+            lastPlayed = ((LongTag) data.get("LastPlayed")).getValue();
         else
             throw new IOException("level.dat missing LastPlayed");
 

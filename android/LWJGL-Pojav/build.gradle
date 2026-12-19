@@ -1,5 +1,7 @@
-apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
 
 android {
     namespace 'com.tungsten.lwjgl.pojav'
@@ -21,7 +23,7 @@ android {
 }
 
 dependencies {
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24"
 
     // LWJGL 3.4.1 dependencies (matching FCL 1.1.8.8)
     def lwjglVersion = "3.4.1"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="FCLView">
+        <attr name="use_theme_color" format="boolean" />
+    </declare-styleable>
+</resources>

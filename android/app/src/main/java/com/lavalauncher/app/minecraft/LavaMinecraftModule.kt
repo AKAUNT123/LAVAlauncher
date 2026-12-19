@@ -13,6 +13,7 @@ import com.tungsten.fclauncher.FCLConfig
 import com.tungsten.fclauncher.bridge.FCLBridge
 import com.tungsten.fclauncher.utils.FCLPath
 import com.tungsten.fclcore.auth.AuthInfo
+import com.tungsten.fclcore.auth.offline.OfflineAccount
 import java.util.UUID
 import com.tungsten.fclcore.download.BMCLAPIDownloadProvider
 import com.tungsten.fclcore.download.DefaultDependencyManager
@@ -56,9 +57,9 @@ class LavaMinecraftModule(reactContext: ReactApplicationContext) : ReactContextB
             try {
                 val version = gameRepository.getVersion(versionId) ?: throw IllegalStateException("Version $versionId not found")
 
-                val authInfo = AuthInfo("Player", UUID.randomUUID(), UUID.randomUUID().toString(), AuthInfo.USER_TYPE_MSA, "{}")
+                val authInfo = OfflineAccount.playOffline("Player").get()
 
-                val settings = LavaBoostEngine.compute(2048, 4, "SMART_AUTO")
+                val settings = LavaBoostEngine.compute(2048, 4, "SMART_AUTO", versionId)
 
                 val options = LaunchOptions.Builder()
                     .setJava(JavaVersion.JAVA_AUTO)
@@ -102,9 +103,9 @@ class LavaMinecraftModule(reactContext: ReactApplicationContext) : ReactContextB
             try {
                 val version = gameRepository.getVersion(versionId) ?: throw IllegalStateException("Version $versionId not found")
 
-                val authInfo = AuthInfo(nickname, UUID.randomUUID(), UUID.randomUUID().toString(), AuthInfo.USER_TYPE_MSA, "{}")
+                val authInfo = OfflineAccount.playOffline(nickname).get()
 
-                val settings = LavaBoostEngine.compute(2048, 4, "SMART_AUTO")
+                val settings = LavaBoostEngine.compute(2048, 4, "SMART_AUTO", versionId)
 
                 val options = LaunchOptions.Builder()
                     .setJava(JavaVersion.JAVA_AUTO)
@@ -240,8 +241,8 @@ class LavaMinecraftModule(reactContext: ReactApplicationContext) : ReactContextB
     }
 
     @ReactMethod
-    fun getLavaBoostSettings(ramMb: Int, cores: Int, profileName: String?, promise: Promise) {
-        val settings = LavaBoostEngine.compute(ramMb, cores, profileName)
+    fun getLavaBoostSettings(ramMb: Int, cores: Int, profileName: String?, versionId: String?, promise: Promise) {
+        val settings = LavaBoostEngine.compute(ramMb, cores, profileName, versionId)
         val map = WritableMap()
         map.putInt("heapMb", settings.heapMb)
         map.putInt("renderDistance", settings.renderDistance)

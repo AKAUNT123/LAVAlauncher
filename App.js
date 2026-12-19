@@ -35,7 +35,7 @@ const App = () => {
     const mod = NativeModules.LavaMinecraftModule;
     if (mod && mod.getLavaBoostSettings) {
       const profileName = (CONFIG.profiles && CONFIG.profiles.SMART_AUTO) ? 'SMART_AUTO' : null;
-      mod.getLavaBoostSettings(CONFIG.ramMb || 2048, CONFIG.cpuCores || 4, profileName).then((s) => {
+      mod.getLavaBoostSettings(CONFIG.ramMb || 2048, CONFIG.cpuCores || 4, profileName, CONFIG.selectedVersion || "1.21.4").then((s) => {
         if (s) {
           setRenderDistance(s.renderDistance || 6);
           setSimulationDistance(s.simulationDistance || 4);

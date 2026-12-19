@@ -193,9 +193,7 @@ jobs:
         run: |
           cd ./android
           mkdir -p app/src/main/jniLibs/${{ matrix.abi }}
-          mkdir -p FCL/src/main/jniLibs/${{ matrix.abi }}
           cp ../native-libs/${{ matrix.abi }}/*.so app/src/main/jniLibs/${{ matrix.abi }}/
-          cp ../native-libs/${{ matrix.abi }}/*.so FCL/src/main/jniLibs/${{ matrix.abi }}/
 
       - name: Build lava_bridge native module
         run: |
@@ -345,9 +343,7 @@ jobs:
           cd ./android
           for abi in arm64-v8a armeabi-v7a; do
             mkdir -p app/src/main/jniLibs/${abi}
-            mkdir -p FCL/src/main/jniLibs/${abi}
-            cp ../../native-libs/${abi}/*.so app/src/main/jniLibs/${abi}/
-            cp ../../native-libs/${abi}/*.so FCL/src/main/jniLibs/${abi}/
+            cp ../native-libs/${abi}/*.so app/src/main/jniLibs/${abi}/
           done
 
       - name: Build lava_bridge for both ABIs

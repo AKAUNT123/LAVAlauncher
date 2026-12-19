@@ -1,4 +1,5 @@
 package com.lavalauncher.lava
+import com.lavalauncher.lava.version.UniversalVersionOptimizationSystem
 
 object LavaBoostEngine {
     data class Settings(
@@ -33,8 +34,10 @@ object LavaBoostEngine {
         )
     }
 
-    fun compute(ramMb: Int, cores: Int, profileName: String? = null): Settings {
+    fun compute(ramMb: Int, cores: Int, profileName: String? = null, versionId: String? = null): Settings {
         val heapMb = (ramMb * 0.5).toInt().coerceAtLeast(512).coerceAtMost(2048)
+        val optimized = UniversalVersionOptimizationSystem.generate(versionId ?: "1.21.4", profileName ?: "SMART_AUTO", ramMb, cores)
+
         val jvmArgs = mutableListOf(
             "-Xmx${heapMb}m",
             "-Xms${heapMb}m",
@@ -48,6 +51,18 @@ object LavaBoostEngine {
         var simulationDistance = (cores / 3).coerceIn(2, 6)
         var chunkLoadLimit = (renderDistance * 4).coerceAtLeast(4)
         var cpuThreads = cores.coerceAtLeast(1).coerceAtMost(4)
+
+        val optimized = UniversalVersionOptimizationSystem.generate(versionId ?: "1.21.4", profileName ?: "SMART_AUTO", ramMb, cores)
+
+        // Apply version-specific optimization as defaults
+        if (optimized.jvmFlags.isNotEmpty()) {
+            jvmArgs.addAll(optimized.jvmFlags.split(" ").filter { it.isNotEmpty() })
+        }
+        renderDistance = optimized.renderDistance.coerceIn(2, 8)
+        simulationDistance = optimized.simulationDistance.coerceIn(2, 6)
+        chunkLoadLimit = optimized.chunkLoadLimit.coerceAtLeast(4)
+        cpuThreads = optimized.cpuThreads.coerceAtLeast(1).coerceAtMost(4)
+
         if (profileName != null && PROFILES.containsKey(profileName)) {
             val spec = PROFILES[profileName]!!
             val heap = spec.heapMb.coerceAtLeast(512).coerceAtMost(2048)

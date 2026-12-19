@@ -54,15 +54,36 @@ jobs:
           # Install required packages
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1" > /dev/null 2>&1 || true
 
+      - name: Create stub ByteHook library
+        run: |
+          # Create a stub libbytehook.so so FCL's find_package(bytehook) succeeds
+          STUB_DIR=$RUNNER_TEMP/bytehook-install/${{ matrix.abi }}
+          mkdir -p $STUB_DIR/lib $STUB_DIR/lib/cmake/bytehook
+          cat > $STUB_DIR/bytehook_stub.c <<'EOF'
+          void bytehook_stub(void) {}
+          EOF
+          ${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin/clang \
+            -target ${{ matrix.arch }}-linux-android21 \
+            -shared -fPIC \
+            -o $STUB_DIR/lib/libbytehook.so \
+            $STUB_DIR/bytehook_stub.c
+          cat > $STUB_DIR/lib/cmake/bytehook/bytehook-config.cmake <<EOF
+          set(bytehook_FOUND TRUE)
+          set(bytehook_LIBRARY "$STUB_DIR/lib/libbytehook.so")
+          set(bytehook_INCLUDE_DIR "$STUB_DIR/lib")
+          EOF
+
       - name: Build FCL Native Libraries
         run: |
           cd fcl-source/FCL/src/main/jni
           mkdir -p build/${{ matrix.abi }}
+          STUB_DIR=$RUNNER_TEMP/bytehook-install/${{ matrix.abi }}
           cmake -B build/${{ matrix.abi }} \
             -DCMAKE_TOOLCHAIN_FILE=${ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake \
             -DANDROID_ABI=${{ matrix.abi }} \
             -DANDROID_PLATFORM=android-21 \
             -DCMAKE_BUILD_TYPE=Release \
+            -Dbytehook_DIR=$STUB_DIR/lib/cmake/bytehook \
 
           cmake --build build/${{ matrix.abi }} --config Release --target fcl pojavexec pojavexec_awt androidnsbypass linkerhook awt_headless awt_xawt vulkan_check vkshim glxshim jsound
           # Copy built libraries to a staging area

@@ -52,6 +52,9 @@ jobs:
           cmake-version: 3.22.1
           accept-licenses: true
 
+      - name: Accept Android SDK licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+
       - name: Build FCL Native Libraries
         run: |
           cd fcl-source/FCL/src/main/jni
@@ -125,6 +128,9 @@ jobs:
           ndk-version: r26b
           cmake-version: 3.22.1
           accept-licenses: true
+
+      - name: Accept Android SDK licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
 
       - name: Cache Gradle packages
         uses: actions/cache@v4
@@ -276,6 +282,9 @@ jobs:
           cmake-version: 3.22.1
           accept-licenses: true
 
+      - name: Accept Android SDK licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+
       - name: Cache Gradle packages
         uses: actions/cache@v4
         with:
@@ -412,6 +421,9 @@ jobs:
           api-level: 34
           build-tools-version: 34.0.0
           accept-licenses: true
+
+      - name: Accept Android SDK licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
 
       - name: Run unit tests
         run: |

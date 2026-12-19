@@ -25,6 +25,8 @@ public abstract class IntegerPropertyBase extends IntegerProperty implements Num
     @Override public long longValue() { return value; }
     @Override public float floatValue() { return value; }
     @Override public double doubleValue() { return value; }
+    @Override public byte byteValue() { return (byte) value; }
+    @Override public short shortValue() { return (short) value; }
     @Override public boolean isBound() { return false; }
     @Override public void bind(ObservableValue<? extends Number> observable) {}
     @Override public void unbind() {}

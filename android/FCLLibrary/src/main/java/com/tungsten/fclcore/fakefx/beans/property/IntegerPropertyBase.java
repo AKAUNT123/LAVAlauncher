@@ -18,6 +18,7 @@ public abstract class IntegerPropertyBase extends IntegerProperty {
     @Override public void removeListener(ChangeListener<? super Number> listener) {}
     @Override public int get() { return value; }
     @Override public void set(int newValue) { value = newValue; }
+    @Override public Number getValue() { return value; }
     @Override public void setValue(Number v) { if (v == null) set(0); else set(v.intValue()); }
     @Override public boolean isBound() { return false; }
     @Override public void bind(ObservableValue<? extends Number> observable) {}

@@ -18,6 +18,7 @@ public abstract class BooleanPropertyBase extends BooleanProperty {
     @Override public void removeListener(ChangeListener<? super Boolean> listener) {}
     @Override public boolean get() { return value; }
     @Override public void set(boolean newValue) { value = newValue; }
+    @Override public Boolean getValue() { return value; }
     @Override public void setValue(Boolean v) { if (v == null) set(false); else set(v); }
     @Override public boolean isBound() { return false; }
     @Override public void bind(ObservableValue<? extends Boolean> observable) {}

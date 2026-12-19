@@ -18,6 +18,7 @@ public abstract class ObjectPropertyBase<T> extends ObjectProperty<T> {
     @Override public void removeListener(ChangeListener<? super T> listener) {}
     @Override public T get() { return value; }
     @Override public void set(T newValue) { value = newValue; }
+    @Override public T getValue() { return value; }
     @Override public void setValue(T v) { set(v); }
     @Override public boolean isBound() { return false; }
     @Override public void bind(ObservableValue<? extends T> observable) {}

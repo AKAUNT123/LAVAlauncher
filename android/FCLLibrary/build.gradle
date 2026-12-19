@@ -30,6 +30,7 @@ android {
                 exclude '**/view/FCLTabLayout.java'
                 exclude '**/view/FCLConstraintLayout.java'
                 exclude '**/view/FCLDynamicIsland.java'
+                exclude '**/view/FCLTextView.java'
                 exclude '**/ui/FCLBaseUI.java'
                 exclude '**/ui/FCLBasePage.java'
                 exclude '**/ui/FCLCommonPage.java'
@@ -40,6 +41,7 @@ android {
                 exclude '**/dialog/FCLAlertDialog.java'
                 exclude '**/dialog/FCLColorPickerDialog.java'
                 exclude '**/browser/FileBrowserActivity.java'
+                exclude '**/browser/adapter/FileBrowserAdapter.java'
                 exclude '**/anim/DynamicIslandAnim.java'
             }
         }

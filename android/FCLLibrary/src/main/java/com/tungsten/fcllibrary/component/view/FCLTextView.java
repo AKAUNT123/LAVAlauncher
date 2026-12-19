@@ -32,7 +32,7 @@ public class FCLTextView extends AppCompatTextView {
     private final IntegerProperty theme = new IntegerPropertyBase() {
 
         @Override
-        protected void invalidated() {
+        public void invalidated() {
             get();
             if (autoTint) {
                 setTextColor(ThemeEngine.getInstance().getTheme().getAutoTint());
@@ -62,7 +62,7 @@ public class FCLTextView extends AppCompatTextView {
     private final IntegerProperty theme2 = new IntegerPropertyBase() {
 
         @Override
-        protected void invalidated() {
+        public void invalidated() {
             get();
             if (useThemeColor) {
                 setTextColor(ThemeEngine.getInstance().getTheme().getColor2());

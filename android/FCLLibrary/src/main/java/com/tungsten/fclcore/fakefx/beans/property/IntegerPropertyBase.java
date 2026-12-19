@@ -7,7 +7,7 @@ import com.tungsten.fclcore.fakefx.beans.value.ObservableValue;
 import com.tungsten.fclcore.fakefx.beans.property.Property;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class IntegerPropertyBase extends IntegerProperty {
+public abstract class IntegerPropertyBase extends IntegerProperty implements Number {
     private int value = 0;
 
     public IntegerPropertyBase() {}

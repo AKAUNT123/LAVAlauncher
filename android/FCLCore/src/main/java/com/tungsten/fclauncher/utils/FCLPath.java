@@ -5,8 +5,8 @@ import java.io.File;
 
 public class FCLPath {
     public static Context CONTEXT;
-    public static final File CACHE_DIR = new File("");
-    public static final File NATIVE_LIB_DIR = new File("");
+    public static final String CACHE_DIR = "";
+    public static final String NATIVE_LIB_DIR = "";
     public static final String JAVA_8_PATH = "";
     public static final String JAVA_11_PATH = "";
     public static final String JAVA_17_PATH = "";

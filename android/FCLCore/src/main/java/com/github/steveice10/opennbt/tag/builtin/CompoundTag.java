@@ -7,7 +7,14 @@ public class CompoundTag extends Tag {
     private final Map<String, Tag> tags = new LinkedHashMap<>();
     public CompoundTag() {}
     public CompoundTag(Map<String, Tag> tags) { this.tags.putAll(tags); }
-    public Tag get(String key) { return tags.get(key); }
+    public <T extends Tag> T get(String key) {
+        Tag tag = tags.get(key);
+        if (tag == null) return null;
+        if (tag instanceof LongTag && T.class == LongTag.class) return (T) tag;
+        if (tag instanceof StringTag && T.class == StringTag.class) return (T) tag;
+        if (tag instanceof CompoundTag && T.class == CompoundTag.class) return (T) tag;
+        return (T) tag;
+    }
     public <T extends Tag> T get(String key, Class<T> type) {
         Tag tag = tags.get(key);
         return type.isInstance(tag) ? type.cast(tag) : null;

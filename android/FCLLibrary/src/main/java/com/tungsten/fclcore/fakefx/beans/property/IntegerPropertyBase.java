@@ -20,6 +20,10 @@ public abstract class IntegerPropertyBase extends IntegerProperty {
     @Override public void set(int newValue) { value = newValue; }
     @Override public Number getValue() { return value; }
     @Override public void setValue(Number v) { if (v == null) set(0); else set(v.intValue()); }
+    @Override public int intValue() { return value; }
+    @Override public long longValue() { return value; }
+    @Override public float floatValue() { return value; }
+    @Override public double doubleValue() { return value; }
     @Override public boolean isBound() { return false; }
     @Override public void bind(ObservableValue<? extends Number> observable) {}
     @Override public void unbind() {}

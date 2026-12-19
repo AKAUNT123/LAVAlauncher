@@ -136,7 +136,7 @@ public class World {
             CompoundTag version = data.get("Version", CompoundTag.class);
 
             if (version.get("Name") instanceof StringTag)
-                gameVersion = version.<StringTag>get("Name").getValue();
+                gameVersion = ((StringTag) version.get("Name")).getValue();
         }
     }
 

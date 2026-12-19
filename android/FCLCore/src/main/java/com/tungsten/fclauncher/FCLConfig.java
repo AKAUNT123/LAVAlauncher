@@ -1,9 +1,11 @@
 package com.tungsten.fclauncher;
 
+import android.content.Context;
+
 public class FCLConfig {
     public enum Renderer {
         LEGACY, MODERN
     }
     public FCLConfig() {}
-    public FCLConfig(String a, String b, String c, String d, String e, String f) {}
+    public FCLConfig(Context context, String logDir, String javaDir, String cacheDir, Object something, String[] command) {}
 }

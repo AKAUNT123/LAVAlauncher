@@ -1,6 +1,8 @@
 package com.tungsten.fclauncher;
 
+import com.tungsten.fclauncher.bridge.FCLBridge;
+
 public class FCLauncher {
     public static void launch(String versionId) {}
-    public static void launchAPIInstaller(FCLConfig config) {}
+    public static FCLBridge launchAPIInstaller(FCLConfig config) { return new FCLBridge(); }
 }

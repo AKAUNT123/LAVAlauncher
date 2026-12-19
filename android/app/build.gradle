@@ -134,13 +134,5 @@ dependencies {
     implementation "com.moandjiezana.toml:toml4j:0.7.2"
     implementation "com.jaredrummler:android-device-names:2.1.0"
 
-    // LWJGL 3.4.1 dependencies (native libs excluded - placeholder .so files used)
-    def lwjglVersion = "3.4.1"
-    implementation "org.lwjgl:lwjgl:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-glfw:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-opengl:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-openal:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-freetype:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-stb:${lwjglVersion}"
-    implementation "org.lwjgl:lwjgl-vulkan:${lwjglVersion}"
+
 }

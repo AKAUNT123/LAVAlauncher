@@ -89,28 +89,52 @@ jobs:
             mkdir -p app/src/jniLibs/${abi}
           done
           
-          # Download FCL release APKs
-          wget -q "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3/FCL-release-1.3.5.3-arm64-v8a.apk" -O /tmp/fcl-arm64.apk || true
-          wget -q "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3/FCL-release-1.3.5.3-armeabi-v7a.apk" -O /tmp/fcl-arm32.apk || true
+          # Download FCL universal release APK (contains both ABIs)
+          wget -q "https://github.com/FCL-Team/FoldCraftLauncher/releases/download/1.3.5.3/FCL-release-1.3.5.3-all.apk" -O /tmp/fcl-all.apk || true
           
-          # Extract native libraries from APKs
-          if [ -f /tmp/fcl-arm64.apk ] && [ -s /tmp/fcl-arm64.apk ]; then
-            echo "Extracting arm64-v8a native libraries..."
-            unzip -q -o /tmp/fcl-arm64.apk "lib/arm64-v8a/*.so" -d /tmp/fcl-extract-arm64/ 2>/dev/null || true
-            if [ -d /tmp/fcl-extract-arm64/lib/arm64-v8a ]; then
-              cp /tmp/fcl-extract-arm64/lib/arm64-v8a/*.so app/src/jniLibs/arm64-v8a/ 2>/dev/null || true
-              echo "arm64-v8a libraries extracted: $(ls app/src/jniLibs/arm64-v8a/ | wc -l) files"
-            fi
+          # Verify APK was downloaded
+          if [ ! -f /tmp/fcl-all.apk ] || [ ! -s /tmp/fcl-all.apk ]; then
+            echo "ERROR: Failed to download FCL APK"
+            exit 1
           fi
           
-          if [ -f /tmp/fcl-arm32.apk ] && [ -s /tmp/fcl-arm32.apk ]; then
-            echo "Extracting armeabi-v7a native libraries..."
-            unzip -q -o /tmp/fcl-arm32.apk "lib/armeabi-v7a/*.so" -d /tmp/fcl-extract-arm32/ 2>/dev/null || true
-            if [ -d /tmp/fcl-extract-arm32/lib/armeabi-v7a ]; then
-              cp /tmp/fcl-extract-arm32/lib/armeabi-v7a/*.so app/src/jniLibs/armeabi-v7a/ 2>/dev/null || true
-              echo "armeabi-v7a libraries extracted: $(ls app/src/jniLibs/armeabi-v7a/ | wc -l) files"
-            fi
+          echo "FCL APK downloaded successfully: $(ls -lh /tmp/fcl-all.apk)"
+          
+          # List APK contents to verify structure
+          echo "APK contents (lib/):"
+          unzip -l /tmp/fcl-all.apk "lib/*" 2>/dev/null | head -40
+          
+          # Extract native libraries for both ABIs from the universal APK
+          echo "Extracting arm64-v8a native libraries..."
+          unzip -q -o /tmp/fcl-all.apk "lib/arm64-v8a/*.so" -d /tmp/fcl-extract/ 2>/dev/null || true
+          if [ -d /tmp/fcl-extract/lib/arm64-v8a ]; then
+            cp /tmp/fcl-extract/lib/arm64-v8a/*.so app/src/jniLibs/arm64-v8a/ 2>/dev/null || true
+            echo "arm64-v8a libraries extracted: $(ls -1 app/src/jniLibs/arm64-v8a/ 2>/dev/null | wc -l) files"
+            ls -la app/src/jniLibs/arm64-v8a/ 2>/dev/null || true
+          else
+            echo "WARNING: arm64-v8a libraries not found in APK"
           fi
+          
+          echo "Extracting armeabi-v7a native libraries..."
+          unzip -q -o /tmp/fcl-all.apk "lib/armeabi-v7a/*.so" -d /tmp/fcl-extract/ 2>/dev/null || true
+          if [ -d /tmp/fcl-extract/lib/armeabi-v7a ]; then
+            cp /tmp/fcl-extract/lib/armeabi-v7a/*.so app/src/jniLibs/armeabi-v7a/ 2>/dev/null || true
+            echo "armeabi-v7a libraries extracted: $(ls -1 app/src/jniLibs/armeabi-v7a/ 2>/dev/null | wc -l) files"
+            ls -la app/src/jniLibs/armeabi-v7a/ 2>/dev/null || true
+          else
+            echo "WARNING: armeabi-v7a libraries not found in APK"
+          fi
+          
+          # Verify required libraries are present
+          REQUIRED_LIBS="libfcl.so libbytehook.so libpojavexec.so libpojavexec_awt.so libandroidnsbypass.so liblinkerhook.so libawt_headless.so libawt_xawt.so libvulkan_check.so libvkshim.so libglxshim.so libjsound.so"
+          for abi in arm64-v8a armeabi-v7a; do
+            echo "Checking ${abi} libraries..."
+            for lib in $REQUIRED_LIBS; do
+              if [ ! -f app/src/jniLibs/${abi}/${lib} ]; then
+                echo "MISSING: ${abi}/${lib}"
+              fi
+            done
+          done
           
           # Ensure lava_bridge is built (will be built by CMake)
           echo "Native libraries preparation completed"

@@ -129,10 +129,8 @@ jobs:
 
       - name: Build APKs
         run: |
-          # Try to use system gradle, otherwise install via apt
-          if ! command -v gradle &> /dev/null; then
-            apt-get update -qq && apt-get install -y -qq gradle
-          fi
+          # Install Gradle via apt
+          apt-get update -qq && apt-get install -y -qq gradle
           cd ./android
           gradle :app:assemble${{ github.event.inputs.build_type || 'Debug' }} \
             --no-daemon \
